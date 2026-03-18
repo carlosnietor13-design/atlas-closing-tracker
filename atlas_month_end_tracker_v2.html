@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas RE — Month-End Closing Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange:#F4821F; --orange-l:#FFA84D; --orange-pale:#FFF3E6;
+  --dark:#0F1117; --dark2:#1A1D27; --dark3:#252836; --dark4:#1E2130;
+  --gray:#6B7280; --gray-l:#9CA3AF; --white:#FFFFFF;
+  --green:#22C55E; --green-p:#DCFCE7;
+  --red:#EF4444; --red-p:#FEE2E2;
+  --yellow:#EAB308; --yellow-p:#FEF9C3;
+  --blue:#3B82F6; --blue-p:#DBEAFE;
+  --purple:#A855F7; --teal:#14B8A6;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;overflow-x:hidden;}
+
+/* HEADER */
+header{background:var(--dark2);border-bottom:1px solid rgba(244,130,31,.2);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;}
+.logo-text{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;}
+.logo-sub{font-size:10px;color:var(--gray-l);text-transform:uppercase;letter-spacing:.08em;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.period-sel{background:var(--dark3);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 12px;color:white;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;outline:none;appearance:none;}
+.btn-primary{background:var(--orange);color:white;border:none;border-radius:8px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.btn-primary:hover{background:var(--orange-l);}
+.btn-ghost{background:transparent;color:var(--gray-l);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--orange);color:var(--orange);}
+.notif-wrap{position:relative;}
+.notif-bell{background:var(--dark3);border:1px solid rgba(255,255,255,.08);border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all .15s;}
+.notif-bell:hover{border-color:var(--orange);}
+.notif-count{position:absolute;top:-4px;right:-4px;background:var(--orange);color:white;font-size:9px;font-weight:700;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.user-av{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--orange),#FF6B35);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;}
+
+/* LAYOUT */
+.layout{display:flex;height:calc(100vh - 60px);}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--dark2);border-right:1px solid rgba(255,255,255,.06);padding:16px 0;overflow-y:auto;}
+.sb-label{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);padding:0 16px;margin-bottom:6px;margin-top:14px;}
+.sb-item{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;cursor:pointer;transition:all .15s;font-size:12px;color:var(--gray-l);border-left:2px solid transparent;}
+.sb-item:hover{background:rgba(244,130,31,.06);color:white;}
+.sb-item.active{background:rgba(244,130,31,.1);color:var(--orange);border-left-color:var(--orange);}
+.sb-item-l{display:flex;align-items:center;gap:8px;}
+.sb-badge{font-size:10px;font-weight:600;padding:1px 6px;border-radius:99px;background:rgba(244,130,31,.15);color:var(--orange);}
+.sb-badge.red{background:rgba(239,68,68,.15);color:var(--red);}
+.sb-badge.green{background:rgba(34,197,94,.15);color:var(--green);}
+.sb-badge.gray{background:rgba(255,255,255,.06);color:var(--gray);}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:24px 28px;}
+
+/* BREADCRUMB */
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray);margin-bottom:18px;flex-wrap:wrap;}
+.bc-item{cursor:pointer;transition:color .15s;}
+.bc-item:hover{color:var(--orange);}
+.bc-sep{color:var(--gray);opacity:.4;}
+.bc-active{color:white;font-weight:500;cursor:default;}
+
+/* OVERVIEW CARDS */
+.ov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.ov-card{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px;}
+.ov-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);font-weight:600;margin-bottom:8px;}
+.ov-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;line-height:1;margin-bottom:5px;}
+.ov-sub{font-size:11px;color:var(--gray-l);}
+.ov-bar{height:3px;background:rgba(255,255,255,.08);border-radius:99px;margin-top:12px;overflow:hidden;}
+.ov-fill{height:100%;border-radius:99px;background:var(--orange);transition:width .8s ease;}
+
+/* AREA STATS */
+.area-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.area-card{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:14px;}
+.area-card-name{font-size:11px;color:var(--gray);margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.area-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.area-pct{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+
+/* SECTION HEADER */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+
+/* FILTERS */
+.filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.f-btn{padding:5px 12px;border-radius:99px;font-size:11px;font-weight:500;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--gray-l);cursor:pointer;transition:all .15s;}
+.f-btn.active,.f-btn:hover{background:rgba(244,130,31,.15);border-color:var(--orange);color:var(--orange);}
+
+/* HIERARCHY TABS */
+.htabs{display:flex;gap:3px;background:rgba(255,255,255,.04);border-radius:10px;padding:3px;margin-bottom:18px;width:fit-content;}
+.htab{padding:6px 16px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;color:var(--gray-l);border:none;background:transparent;}
+.htab.active{background:var(--dark2);color:white;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+
+/* REGION/COUNTRY CARDS */
+.hier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:20px;}
+.hier-card{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px;cursor:pointer;transition:all .2s;}
+.hier-card:hover{border-color:var(--orange);background:rgba(244,130,31,.05);transform:translateY(-1px);}
+.hier-card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px;}
+.hier-card-sub{font-size:11px;color:var(--gray);margin-bottom:12px;}
+.hier-card-stats{display:flex;gap:10px;}
+.hier-stat{text-align:center;}
+.hier-stat-v{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+.hier-stat-l{font-size:10px;color:var(--gray);}
+.hier-mini-bar{height:3px;background:rgba(255,255,255,.08);border-radius:99px;margin-top:10px;overflow:hidden;}
+.hier-mini-fill{height:100%;border-radius:99px;transition:width .5s;}
+.hier-flag{font-size:20px;margin-bottom:6px;}
+
+/* ENTITY TABLE */
+.tbl{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;}
+.tbl-hdr{display:grid;grid-template-columns:100px 1.8fr 90px 90px 100px 110px 70px;gap:8px;padding:10px 18px;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.07);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);}
+.tbl-row{display:grid;grid-template-columns:100px 1.8fr 90px 90px 100px 110px 70px;gap:8px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.04);align-items:center;transition:background .15s;cursor:pointer;}
+.tbl-row:hover{background:rgba(255,255,255,.03);}
+.tbl-row:last-child{border-bottom:none;}
+.t-code{font-size:11px;color:var(--orange);font-weight:600;font-family:monospace;}
+.t-name{font-size:12px;font-weight:500;}
+.t-sub{font-size:10px;color:var(--gray);margin-top:2px;}
+
+/* AREA BADGE */
+.area-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-radius:99px;font-weight:500;white-space:nowrap;}
+.ab-accounting{background:rgba(59,130,246,.15);color:#60A5FA;}
+.ab-treasury{background:rgba(168,85,247,.15);color:#C084FC;}
+.ab-fpa{background:rgba(34,197,94,.15);color:#4ADE80;}
+.ab-commercial{background:rgba(234,179,8,.15);color:#FDE047;}
+.ab-ssc{background:rgba(244,130,31,.15);color:#FFA84D;}
+.ab-legal{background:rgba(236,72,153,.15);color:#F472B6;}
+
+/* STATUS BADGE */
+.status-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap;}
+.sb-completed{background:var(--green-p);color:#15803D;}
+.sb-in-progress{background:var(--blue-p);color:#1D4ED8;}
+.sb-pending{background:rgba(255,255,255,.06);color:var(--gray-l);}
+.sb-delayed{background:var(--red-p);color:#B91C1C;}
+.sb-issues{background:var(--yellow-p);color:#854D0E;}
+.s-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+
+/* IMPACT */
+.imp-none{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,.06);color:var(--gray);}
+.imp-low{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(34,197,94,.12);color:var(--green);}
+.imp-medium{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(234,179,8,.12);color:var(--yellow);}
+.imp-high{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(239,68,68,.12);color:var(--red);}
+
+/* ACTION BTNS */
+.act-btns{display:flex;gap:3px;}
+.icon-btn{width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .15s;}
+.icon-btn:hover{border-color:var(--orange);color:var(--orange);background:rgba(244,130,31,.08);}
+
+/* ENTITY CATEGORY BADGE */
+.cat-badge{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;}
+.cat-Operativa{background:rgba(34,197,94,.1);color:#4ADE80;}
+.cat-Holding{background:rgba(59,130,246,.1);color:#60A5FA;}
+.cat-CAPEX{background:rgba(234,179,8,.1);color:#FDE047;}
+.cat-DEVEX{background:rgba(168,85,247,.1);color:#C084FC;}
+.cat-Consolidado{background:rgba(244,130,31,.1);color:var(--orange-l);}
+.cat-Inactiva{background:rgba(107,114,128,.1);color:var(--gray);}
+.cat-Comercializadora{background:rgba(20,184,166,.1);color:#2DD4BF;}
+.cat-Intercompany{background:rgba(236,72,153,.1);color:#F472B6;}
+.cat-Cruzeiro{background:rgba(251,191,36,.1);color:#FDE047;}
+.cat-default{background:rgba(255,255,255,.06);color:var(--gray);}
+
+/* TASKS BY ENTITY SECTION */
+.entity-tasks-wrap{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px;margin-top:16px;}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-ov.open{display:flex;}
+.modal{background:var(--dark2);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px;width:560px;max-height:85vh;overflow-y:auto;animation:slideUp .2s ease;}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;}
+.modal-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:3px;}
+.modal-sub{font-size:12px;color:var(--gray);}
+.modal-close{width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--gray);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal-close:hover{color:white;}
+.modal-sec{margin-bottom:18px;}
+.modal-sec-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.06);}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mf label{display:block;font-size:10px;color:var(--gray);margin-bottom:4px;font-weight:500;}
+.mf select,.mf input,.mf textarea{width:100%;background:var(--dark3);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 10px;color:white;font-family:'DM Sans',sans-serif;font-size:12px;outline:none;transition:border-color .15s;resize:none;}
+.mf select:focus,.mf input:focus,.mf textarea:focus{border-color:var(--orange);}
+.mf select option{background:var(--dark2);}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06);}
+.impact-sel{display:flex;gap:6px;}
+.imp-opt{flex:1;padding:7px 6px;border-radius:7px;border:1px solid rgba(255,255,255,.08);text-align:center;font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--gray-l);}
+.imp-opt.sel-none.selected{background:rgba(255,255,255,.08);border-color:var(--gray);color:white;}
+.imp-opt.sel-low.selected{background:rgba(34,197,94,.15);border-color:var(--green);color:var(--green);}
+.imp-opt.sel-med.selected{background:rgba(234,179,8,.15);border-color:var(--yellow);color:var(--yellow);}
+.imp-opt.sel-high.selected{background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red);}
+
+/* REMINDER */
+.rem-item{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:var(--dark3);border-radius:8px;margin-bottom:7px;font-size:12px;}
+.rem-task{font-weight:500;}
+.rem-time{font-size:10px;color:var(--orange);}
+.rem-area{font-size:10px;color:var(--gray);}
+.btn-remind{font-size:10px;padding:4px 9px;border-radius:6px;border:1px solid rgba(244,130,31,.3);background:rgba(244,130,31,.08);color:var(--orange);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-remind:hover{background:rgba(244,130,31,.15);}
+.btn-remind.sent{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08);color:var(--green);}
+
+/* TIMELINE */
+.tl-wrap{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px;overflow-x:auto;margin-bottom:18px;}
+.tl-row-t{display:flex;align-items:center;gap:6px;margin-bottom:7px;}
+.tl-lbl{width:170px;font-size:10px;color:var(--gray-l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;}
+.tl-bar-w{flex:1;height:18px;background:rgba(255,255,255,.04);border-radius:4px;position:relative;overflow:hidden;min-width:400px;}
+.tl-bar{position:absolute;top:0;height:100%;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;color:white;}
+.tl-days-h{display:flex;margin-left:176px;margin-bottom:5px;min-width:576px;}
+.tl-day-lbl{flex:1;text-align:center;font-size:9px;color:var(--gray);font-weight:600;}
+
+/* VIEWS */
+.vp{display:none;} .vp.active{display:block;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--gray);font-size:12px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--dark2);border:1px solid rgba(244,130,31,.3);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:8px;font-size:12px;z-index:500;animation:slideUp .3s ease;max-width:300px;transition:transform .3s,opacity .3s;}
+.toast.hide{transform:translateY(16px);opacity:0;}
+.toast-icon{color:var(--green);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px;}
+
+/* ENTITY DETAIL PANEL */
+.entity-detail{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px;margin-bottom:18px;}
+.ed-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.ed-code{font-family:monospace;font-size:11px;color:var(--orange);background:rgba(244,130,31,.1);padding:3px 8px;border-radius:5px;font-weight:600;}
+.ed-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin:6px 0 3px;}
+.ed-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.ed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.ed-field label{font-size:10px;color:var(--gray);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.07em;}
+.ed-field span{font-size:12px;color:white;}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-inp{width:100%;background:var(--dark3);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 12px 8px 34px;color:white;font-family:'DM Sans',sans-serif;font-size:12px;outline:none;}
+.search-inp:focus{border-color:var(--orange);}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:13px;}
+
+/* TASK ENTITY LINK */
+.task-entity-sel{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.te-opt{padding:4px 9px;border-radius:6px;font-size:10px;font-weight:500;border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--gray-l);cursor:pointer;transition:all .15s;}
+.te-opt:hover,.te-opt.sel{background:rgba(244,130,31,.12);border-color:var(--orange);color:var(--orange);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">AR</div>
+    <div>
+      <div class="logo-text">Atlas Renewable Energy</div>
+      <div class="logo-sub">Month-End Closing Tracker</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <select class="period-sel" id="periodSel">
+      <option value="Feb 2026">Febrero 2026</option>
+      <option value="Mar 2026" selected>Marzo 2026</option>
+    </select>
+    <div class="notif-wrap">
+      <div class="notif-bell" onclick="showView('reminders');setActive(document.querySelector('.sb-item[data-v=reminders]'))">🔔</div>
+      <div class="notif-count" id="notifCount">4</div>
+    </div>
+    <button class="btn-primary" onclick="openModal(null)">+ Nueva Tarea</button>
+    <div class="user-av">JD</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-label">Vistas</div>
+    <div class="sb-item active" data-v="dashboard" onclick="showView('dashboard');setActive(this)">
+      <div class="sb-item-l">📊 Dashboard</div>
+    </div>
+    <div class="sb-item" data-v="tasks" onclick="showView('tasks');setActive(this)">
+      <div class="sb-item-l">✅ Tareas</div>
+      <span class="sb-badge" id="sidebarTotal">23</span>
+    </div>
+    <div class="sb-item" data-v="entities" onclick="showView('entities');setActive(this)">
+      <div class="sb-item-l">🏢 Entidades</div>
+      <span class="sb-badge gray">230</span>
+    </div>
+    <div class="sb-item" data-v="reminders" onclick="showView('reminders');setActive(this)">
+      <div class="sb-item-l">🔔 Recordatorios</div>
+      <span class="sb-badge red" id="sidebarPending">4</span>
+    </div>
+    <div class="sb-item" data-v="timeline" onclick="showView('timeline');setActive(this)">
+      <div class="sb-item-l">📅 Timeline</div>
+    </div>
+
+    <div class="sb-label">Áreas</div>
+    <div class="sb-item" data-a="Accounting" onclick="filterArea('Accounting');setActive(this)">
+      <div class="sb-item-l">🔵 Accounting</div><span class="sb-badge">9</span>
+    </div>
+    <div class="sb-item" data-a="Treasury" onclick="filterArea('Treasury');setActive(this)">
+      <div class="sb-item-l">🟣 Treasury</div><span class="sb-badge">5</span>
+    </div>
+    <div class="sb-item" data-a="FP&A" onclick="filterArea('FP&A');setActive(this)">
+      <div class="sb-item-l">🟢 FP&A</div><span class="sb-badge">4</span>
+    </div>
+    <div class="sb-item" data-a="SSC" onclick="filterArea('SSC');setActive(this)">
+      <div class="sb-item-l">🟠 SSC</div><span class="sb-badge">4</span>
+    </div>
+    <div class="sb-item" data-a="Commercial" onclick="filterArea('Commercial');setActive(this)">
+      <div class="sb-item-l">🟡 Comercial</div><span class="sb-badge">1</span>
+    </div>
+    <div class="sb-item" data-a="Legal" onclick="filterArea('Legal');setActive(this)">
+      <div class="sb-item-l">🩷 Legal</div><span class="sb-badge">1</span>
+    </div>
+
+    <div class="sb-label">Regiones</div>
+    <div class="sb-item" onclick="drillRegion('LATAM');setActive(this)">
+      <div class="sb-item-l">🌎 LATAM</div><span class="sb-badge gray">197</span>
+    </div>
+    <div class="sb-item" onclick="drillRegion('Europa / Iberomerica');setActive(this)">
+      <div class="sb-item-l">🌍 Europa/Ibero</div><span class="sb-badge gray">19</span>
+    </div>
+    <div class="sb-item" onclick="drillRegion('Externo');setActive(this)">
+      <div class="sb-item-l">🔗 Externo</div><span class="sb-badge gray">14</span>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="vp active" id="view-dashboard">
+      <div class="ov-grid">
+        <div class="ov-card">
+          <div class="ov-label">Progreso Global</div>
+          <div class="ov-val" style="color:var(--orange)" id="ovPct">52%</div>
+          <div class="ov-sub">12 de 23 tareas completas</div>
+          <div class="ov-bar"><div class="ov-fill" id="ovBarG" style="width:52%"></div></div>
+        </div>
+        <div class="ov-card">
+          <div class="ov-label">Con Problemas</div>
+          <div class="ov-val" style="color:var(--red)" id="ovIssues">3</div>
+          <div class="ov-sub">Impactan subprocesos</div>
+          <div class="ov-bar"><div class="ov-fill" style="width:13%;background:var(--red)"></div></div>
+        </div>
+        <div class="ov-card">
+          <div class="ov-label">En Progreso</div>
+          <div class="ov-val" style="color:var(--blue)" id="ovInProg">6</div>
+          <div class="ov-sub">Dentro de plazo</div>
+          <div class="ov-bar"><div class="ov-fill" style="width:26%;background:var(--blue)"></div></div>
+        </div>
+        <div class="ov-card">
+          <div class="ov-label">Entidades Activas</div>
+          <div class="ov-val" style="color:var(--teal)">216</div>
+          <div class="ov-sub">8 países · 3 regiones</div>
+          <div class="ov-bar"><div class="ov-fill" style="width:94%;background:var(--teal)"></div></div>
+        </div>
+      </div>
+      <div class="area-grid" id="areaStatsDiv"></div>
+      <div class="sec-hdr">
+        <div class="sec-title">Tareas Críticas</div>
+        <button class="btn-ghost" onclick="showView('tasks');setActive(document.querySelector('[data-v=tasks]'))">Ver todas →</button>
+      </div>
+      <div class="tbl" id="criticalTbl"></div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="vp" id="view-tasks">
+      <div id="tasksBreadcrumb" class="breadcrumb"></div>
+      <div class="sec-hdr">
+        <div class="sec-title" id="tasksTitle">Todas las Tareas</div>
+        <button class="btn-primary" onclick="openModal(null)">+ Agregar</button>
+      </div>
+      <div class="filters" id="statusFilters">
+        <button class="f-btn active" onclick="filterStatus('all',this)">Todas</button>
+        <button class="f-btn" onclick="filterStatus('pending',this)">Pendiente</button>
+        <button class="f-btn" onclick="filterStatus('in-progress',this)">En Progreso</button>
+        <button class="f-btn" onclick="filterStatus('completed',this)">Completadas</button>
+        <button class="f-btn" onclick="filterStatus('delayed',this)">Retrasadas</button>
+        <button class="f-btn" onclick="filterStatus('issues',this)">Con Problemas</button>
+      </div>
+      <div class="tbl">
+        <div class="tbl-hdr"><div>#</div><div>Tarea</div><div>Área</div><div>Plazo</div><div>Responsable</div><div>Estado</div><div>Acciones</div></div>
+        <div id="tasksBody"></div>
+      </div>
+    </div>
+
+    <!-- ENTITIES -->
+    <div class="vp" id="view-entities">
+      <div id="entBreadcrumb" class="breadcrumb"></div>
+      <div class="htabs" id="hierTabs">
+        <button class="htab active" onclick="setHierLevel('region',this)">🌎 Región</button>
+        <button class="htab" onclick="setHierLevel('country',this)">🗺 País</button>
+        <button class="htab" onclick="setHierLevel('entity',this)">🏢 Entidad</button>
+      </div>
+      <div id="entContent"></div>
+    </div>
+
+    <!-- REMINDERS -->
+    <div class="vp" id="view-reminders">
+      <div class="sec-hdr">
+        <div class="sec-title">Centro de Recordatorios</div>
+        <button class="btn-primary" onclick="sendAllReminders()">📨 Enviar todos</button>
+      </div>
+      <div id="remindersBody" style="background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px;"></div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="vp" id="view-timeline">
+      <div class="sec-hdr"><div class="sec-title">Timeline — Marzo 2026</div></div>
+      <div class="tl-wrap">
+        <div class="tl-days-h" id="tlDaysH"></div>
+        <div id="tlGrid"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="taskModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="modalTitle">Actualizar Tarea</div>
+        <div class="modal-sub" id="modalSub">Registra avance y cualquier impacto</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">Tarea</div>
+      <div class="mf"><input type="text" id="mName" placeholder="Descripción de la tarea..."></div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">Asignación</div>
+      <div class="modal-grid">
+        <div class="mf"><label>Estado</label>
+          <select id="mStatus">
+            <option value="pending">Pendiente</option>
+            <option value="in-progress">En Progreso</option>
+            <option value="completed">Completada</option>
+            <option value="delayed">Retrasada</option>
+            <option value="issues">Con Problemas</option>
+          </select>
+        </div>
+        <div class="mf"><label>Área</label>
+          <select id="mArea">
+            <option value="Accounting">Accounting</option>
+            <option value="Treasury">Treasury</option>
+            <option value="FP&A">FP&A</option>
+            <option value="SSC">SSC (antes AP)</option>
+            <option value="Commercial">Comercial</option>
+            <option value="Legal">Legal</option>
+          </select>
+        </div>
+        <div class="mf"><label>Responsable</label><input type="text" id="mOwner" placeholder="Nombre/Supervisor"></div>
+        <div class="mf"><label>Plazo (EOM)</label><input type="text" id="mDeadline" placeholder="Ej: EOM+3"></div>
+      </div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">País / Entidad</div>
+      <div class="modal-grid">
+        <div class="mf"><label>País</label>
+          <select id="mCountry" onchange="updateEntityOpts()">
+            <option value="">Todos los países</option>
+            <option value="Brasil">Brasil</option>
+            <option value="Chile">Chile</option>
+            <option value="Colombia">Colombia</option>
+            <option value="México">México</option>
+            <option value="Uruguay">Uruguay</option>
+            <option value="España">España</option>
+            <option value="USA">USA</option>
+          </select>
+        </div>
+        <div class="mf"><label>Entidad</label>
+          <select id="mEntity"><option value="">Todas las entidades</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">Evaluación de Impacto</div>
+      <div style="font-size:11px;color:var(--gray);margin-bottom:8px;">¿Esta tarea generó problemas a otros subprocesos?</div>
+      <div class="impact-sel" id="impactSel">
+        <div class="imp-opt sel-none selected" onclick="selImpact('none',this)">Sin impacto</div>
+        <div class="imp-opt sel-low" onclick="selImpact('low',this)">Bajo</div>
+        <div class="imp-opt sel-med" onclick="selImpact('medium',this)">Medio</div>
+        <div class="imp-opt sel-high" onclick="selImpact('high',this)">Alto</div>
+      </div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">Comentarios</div>
+      <div class="mf"><textarea id="mComment" rows="3" placeholder="Observaciones, bloqueos, acciones tomadas..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveTask()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hide" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Guardado</span></div>
+
+<script>
+// ========== ENTITY DATA ==========
+const ENTITIES = [{"region": "LATAM", "country": "Brasil", "company": "BR002", "name": "Atlas Energia Renovavel Do Brasil S.A", "category": "Cruzeiro", "status": "Cruzeiro", "project": "SGA Brazil Accounting", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR002_C1", "name": "Atlas Energia Renovavel Do Brasil S.A (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Brasil", "company": "BR003", "name": "Atlas Brasil Comercializadora de energia Ltda", "category": "SG&A", "status": "Restricted Subs", "project": "Atlas Comercializadora", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR004", "name": "Central Fotovoltaica Juazeiro Solar I SPE Ltda", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Juazeiro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR005", "name": "Central Fotovoltaica Juazeiro Solar II SPE Ltda", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Juazeiro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR006", "name": "Central Fotovoltaica Juazeiro Solar III SPE Ltda", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Juazeiro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR007", "name": "Central Fotovoltaica Juazeiro Solar IV SPE Ltda", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Juazeiro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR008", "name": "Central Fotovoltaica Sao Pedro", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sao Pedro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR009", "name": "Central Fotovoltaica Sao Pedro IV SPE Ltda", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sao Pedro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR010", "name": "Central Fotovoltaica Sol do Futuro I S.A", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sol do Futuro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR011", "name": "Central Fotovoltaica Sol do Futuro II S.A", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sol do Futuro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR012", "name": "Central Fotovoltaica Sol do Futuro III S.A", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sol do Futuro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR013", "name": "Solar Barreiras Energia SPE LTDA", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sertao", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR014", "name": "Solar Barreiras II Energia SPE LTDA", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sertao", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR015", "name": "Solar Barreiras III Energia SPE LTDA", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sertao", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR016", "name": "Solar Barreiras IV Energia SPE LTDA", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Sertao", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR017", "name": "Atlas Juazeiro Holding LTDA", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Juazeiro", "consolidado": "BR002_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR018", "name": "Central Fotovoltaica Juazeiro Solar V", "category": "Operativa", "status": "Restricted Subs", "project": "Jacarandá", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR019", "name": "Central Fotovoltaica Juazeiro Solar VI", "category": "Operativa", "status": "Restricted Subs", "project": "Jacarandá", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR020", "name": "Central Fotovoltaica Juazeiro Solar  VII", "category": "Operativa", "status": "Restricted Subs", "project": "Jacarandá", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR021", "name": "Central Fotovoltaica Juazeiro Solar VIII", "category": "Operativa", "status": "Restricted Subs", "project": "Jacarandá", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR022", "name": "Atlas Lar do Sol Holding Ltda", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Carbocloro", "consolidado": "BR032_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR023", "name": "Central fotovoltaica boa sorte 1 spe ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR024", "name": "Central fotovoltaica boa sorte 2 spe ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR025", "name": "Central fotovoltaica boa sorte 3 spe ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR026", "name": "Central fotovoltaica boa sorte 4 spe ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR027", "name": "Central fotovoltaica boa sorte 5 spe ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR028", "name": "Atlas CasaBlanca Comercializadora de Energia Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Casablanca (Bloque 1)", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR029", "name": "Atlas Juazeiro Comercializadora De Energia Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Jacarandá", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR030", "name": "Atlas Casa Blanca Holding Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Casablanca (Bloque 1)", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR031", "name": "Atlas Brasil Energia Holding 1 S.A", "category": "Holding", "status": "Guarantor", "project": "SGA Brazil Accounting", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR031_C1", "name": "Atlas Brasil Energia Holding 1 S.A. Consolidado", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Brasil", "company": "BR032", "name": "Atlas Brasil Energia Holding 2 S.A.", "category": "Cruzeiro", "status": "Cruzeiro", "project": "SGA Brazil Accounting", "consolidado": "BR032_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR032_C1", "name": "Atlas Brasil Energia Holding 2 S.A.( Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Brasil", "company": "BR033", "name": "Usina de Energia Fotovoltaica Lar do Sol IV S.A", "category": "Operativa", "status": "Restricted Subs", "project": "Casablanca (Bloque 1)", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR034", "name": "Usina de Energia Fotovoltaica Lar do Sol V S.A", "category": "Operativa", "status": "Restricted Subs", "project": "Casablanca (Bloque 1)", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR035", "name": "Usina de Energia Fotovoltaica Lar do Sol VI S.A", "category": "Operativa", "status": "Restricted Subs", "project": "Casablanca (Bloque 1)", "consolidado": "BR031_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR036", "name": "Usina de Energia Fotovoltaica Lar do Sol I S.A", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Lar do Sol", "consolidado": "BR032_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR037", "name": "Usina de Energia Fotovoltaica Lar do Sol II S.A", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Lar do Sol", "consolidado": "BR032_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR038", "name": "Usina de Energia Fotovoltaica Lar do Sol III S.A", "category": "Cruzeiro", "status": "Cruzeiro", "project": "Lar do Sol", "consolidado": "BR032_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR039", "name": "Atlas Brasil Energia Holding 3 S.A.", "category": "Holding", "status": "Guarantor", "project": "SGA Brazil Accounting", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR039_C1", "name": "Atlas Brasil Energia Holding 3 S.A.( Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Brasil", "company": "BR040", "name": "Central fotovoltaica boa sorte 6 spe ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR041", "name": "Central fotovoltaica boa sorte 7 spe ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR042", "name": "Central fotovoltaica boa sorte 8 spe ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR043", "name": "Atlas Boa Sorte Comercializadora de Energia Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Boa Sorte (1-8)", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR044", "name": "Central Fotovoltaica Boa Sorte 9 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR045", "name": "Central Fotovoltaica Boa Sorte 10 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR046", "name": "Central Fotovoltaica Boa Sorte 11 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR047", "name": "Central Fotovoltaica Boa Sorte 12 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR048", "name": "Central Fotovoltaica Boa Sorte 13 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR049", "name": "Central Fotovoltaica Boa Sorte 14 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR050", "name": "Central Fotovoltaica Boa Sorte 15 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR051", "name": "Central Fotovoltaica Boa Sorte 16 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR052", "name": "Central Fotovoltaica Boa Sorte 17 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR053", "name": "Central Fotovoltaica Boa Sorte 18 SPE Ltda", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Arcelormittal", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR054", "name": "Central Fotovoltaica Boa Sorte 19 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Arcelormittal", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR055", "name": "Central Fotovoltaica Boa Sorte 20 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Arcelormittal", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR056", "name": "Central Fotovoltaica Boa Sorte 21 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Arcelormittal", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR057", "name": "Central Fotovoltaica Boa Sorte 22 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Arcelormittal", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR058", "name": "Central Fotovoltaica Boa Sorte 23 SPE LTDA", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Arcelormittal", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR059", "name": "UFV Vista Alegre I e UFV Vista Alegre II Energia", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR060", "name": "Vista Alegre I Energia SPE Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR061", "name": "Vista Alegre II Energía SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR062", "name": "Vista Alegre III Energía SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR063", "name": "Vista Alegre IV Energía SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR064", "name": "Vista Alegre V Energía SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR065", "name": "Vista Alegre VI Energia SPE Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR066", "name": "Vista Alegre VIII Energia SPE Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR067", "name": "Vista Alegre IX Energia SPE Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR068", "name": "Central Fotovoltaica Vista Alegre X SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR069", "name": "Vista Alegre XI Energia SPE Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR070", "name": "Central Fotovoltaica Vista Alegre XII SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR071", "name": "Vista Alegre XIII Energia SPE Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR072", "name": "Central Fotovoltaica Vista Alegre XIV SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR073", "name": "Central Fotovoltaica Vista Alegre XV SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR074", "name": "Vista Alegre XVII Energia SPE Ltda", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR075", "name": "Vista Alegre XVIII Energia SPE Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR076", "name": "Vista Alegre XIX Energia SPE Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR077", "name": "Empresa de Participações Vista Alegre Ltda.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR078", "name": "Vista Alegre Comercializadora de Energia S.A.", "category": "Operativa", "status": "Restricted Subs", "project": "Vista Alegre", "consolidado": "BR039_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR079", "name": "UFV São Francisco Participações Ltda.", "category": "DEVEX", "status": "Restricted Subs", "project": "Catarina", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR080", "name": "Atlas Brasil Energia Holding 4 Ltda", "category": "Holding", "status": "", "project": "SGA Brazil Accounting", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR080_C1", "name": "Atlas Brasil Energia Holding 4 Ltda (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Brasil", "company": "BR081", "name": "Atlas Catarina Comercializadora De Energia Ltda.", "category": "DEVEX", "status": "", "project": "Catarina", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR082", "name": "Atlas Juramento Comercializadora De Energia Ltda", "category": "DEVEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR083", "name": "Atlas Luiz Carlos Comercializadora De Energia Ltda.", "category": "CAPEX", "status": "", "project": "Luiz Carlos - Votorantim (Boa Sorte (9-23))", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR084", "name": "Vista Alegre Xx Energia Spe Ltda", "category": "DEVEX", "status": "", "project": "Catarina", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR085", "name": "Catarina 1 Energia Spe Ltda", "category": "DEVEX", "status": "", "project": "Catarina", "consolidado": "BR081_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR086", "name": "Catarina 2 Energia Spe Ltda", "category": "DEVEX", "status": "", "project": "Catarina", "consolidado": "BR081_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR087", "name": "Catarina 3 Energia Spe Ltda", "category": "DEVEX", "status": "", "project": "Catarina", "consolidado": "BR081_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR088", "name": "Catarina 4 Energia Spe Ltda", "category": "DEVEX", "status": "", "project": "Catarina", "consolidado": "BR081_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR089", "name": "Catarina 5 Energia Spe Ltda", "category": "DEVEX", "status": "", "project": "Catarina", "consolidado": "BR081_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR090", "name": "Draco 1 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR091", "name": "Draco 2 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR092", "name": "Draco 3 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR093", "name": "Draco 4 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR094", "name": "Draco 5 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR095", "name": "Draco 6 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR096", "name": "Draco 7 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR097", "name": "Draco 8 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR098", "name": "Draco 9 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR099", "name": "Draco 10 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR100", "name": "Draco 11 Energia Spe Ltda", "category": "CAPEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR101", "name": "Atlas Luiz Carlos Holding 1 Ltda", "category": "Holding", "status": "", "project": "Luiz Carlos - Arcelormittal", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR102", "name": "Atlas Luiz Carlos Holding 2 Ltda", "category": "SG&A", "status": "", "project": "Atlas Comercializadora", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR103", "name": "Atlas Luiz Carlos Holding 3 Ltda", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR104", "name": "Atlas Luiz Carlos Holding 4 Ltda", "category": "DEVEX", "status": "", "project": "Catarina", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR105", "name": "Atlas Luiz Carlos Holding 5 Ltda", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR106", "name": "Atlas Project Holding 1 Ltd", "category": "DEVEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR107", "name": "Atlas Project Holding 2 Ltd", "category": "DEVEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR108", "name": "Atlas Project Holding 3 Ltd", "category": "DEVEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR109", "name": "Atlas Project Holding 4 Ltd", "category": "DEVEX", "status": "", "project": "Draco", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR111", "name": "Atlas Brasil Comercializadora De Energia S.A.", "category": "CAPEX", "status": "", "project": "Atlas Comercializadora", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR112", "name": "Atlas Brasil Energia Holding 5 S.A", "category": "Holding", "status": "", "project": "SGA Brazil Accounting", "consolidado": "BR112_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR113", "name": "Atlas Brasil Energia Holding 6 S.A", "category": "SG&A", "status": "", "project": "Draco", "consolidado": "BR114_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR114", "name": "Atlas Brasil Energia Holding 7 S.A", "category": "Holding", "status": "", "project": "Draco", "consolidado": "BR114_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR115", "name": "GIP Helios I", "category": "", "status": "", "project": "", "consolidado": ""}, {"region": "LATAM", "country": "Brasil", "company": "BR116", "name": "GIP Helios II", "category": "", "status": "", "project": "", "consolidado": ""}, {"region": "LATAM", "country": "Brasil", "company": "BR117", "name": "Central Fotovoltaica Giovana Spe 1 S.A.", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR118", "name": "Central Fotovoltaica Giovana Spe 2 S.A", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR119", "name": "Central Fotovoltaica Giovana Spe 3 S.A.", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR120", "name": "Central Fotovoltaica Giovana Spe 4 S.A", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR121", "name": "Central Fotovoltaica Giovana Spe 5 S.A.", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR122", "name": "Central Fotovoltaica Giovana Spe 6 S.A.", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR123", "name": "Central Fotovoltaica Giovana Spe 7 S.A.", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Brasil", "company": "BR124", "name": "Central Fotovoltaica Giovana Spe 8 S.A.", "category": "DEVEX", "status": "", "project": "Giovana", "consolidado": "BR080_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL001", "name": "Atlas Renewable Energy Chile SpA", "category": "Holding", "status": "Guarantor", "project": "", "consolidado": "CL001_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL001_C1", "name": "Atlas Renewable Energy Chile SpA (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Chile", "company": "CL002", "name": "Javiera SpA", "category": "Operativa", "status": "Restricted Subs", "project": "", "consolidado": "CL001_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL003", "name": "Chungungo S.A", "category": "Operativa", "status": "Restricted Subs", "project": "", "consolidado": "CL001_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL004", "name": "Santa Sofía SpA", "category": "Inactiva", "status": "", "project": "", "consolidado": ""}, {"region": "LATAM", "country": "Chile", "company": "CL005", "name": "Energías Santa Catalina Holding SpA", "category": "Inactiva", "status": "", "project": "", "consolidado": ""}, {"region": "LATAM", "country": "Chile", "company": "CL006", "name": "Valle del Sol SpA", "category": "Inactiva", "status": "", "project": "", "consolidado": ""}, {"region": "LATAM", "country": "Chile", "company": "CL007", "name": "Energías Renovables de Chile SpA", "category": "Inactiva", "status": "", "project": "", "consolidado": ""}, {"region": "LATAM", "country": "Chile", "company": "CL008", "name": "Alfa SPA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL009", "name": "Parque Solar Fotovoltaico Sol Del Desierto", "category": "Operativa", "status": "Restricted Subs", "project": "", "consolidado": "CL001_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL010", "name": "Pleiades S.A.", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL011", "name": "Estepa Solar SPA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL034_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL012", "name": "Alhambra Solar SPA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL013", "name": "Atlas transmision S", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL014", "name": "Quilapilún Transmisión S.A", "category": "DEVEX", "status": "Restricted Subs", "project": "", "consolidado": "CL003_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL015", "name": "La Chupalla Solar SPA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL016", "name": "Eólica La Unión SpA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL017", "name": "Terrazas Solar SpA", "category": "Inactiva", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL018", "name": "Eólica El Triunfo SpA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL019", "name": "Atlas Energía Cinco SpA", "category": "DEVEX", "status": "", "project": "Atlas Energía Cinco SpA", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL020", "name": "El Valle SpA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL021", "name": "Atlas Energia SPA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL022", "name": "Chungungo Holding SpA", "category": "DEVEX", "status": "Restricted Subs", "project": "Chungungo Holding", "consolidado": "CL001_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL023", "name": "Atlas Energia Holding SpA", "category": "Holding", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL023_C1", "name": "Atlas Energia Holding SpA (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Chile", "company": "CL024", "name": "Atlas Development Chile SpA", "category": "Holding", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL024_C1", "name": "Atlas Holding Chile Dos SpA (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Chile", "company": "CL025", "name": "Parral Solar SpA", "category": "DEVEX", "status": "", "project": "EL Parral Solar Spa", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL026", "name": "Empresa Electrica Alpes Spa", "category": "DEVEX", "status": "", "project": "Empresa Electrica Alpas SpA", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL027", "name": "Atlas Energia Dos SpA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL028", "name": "Altos De Tablaruca SpA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL029", "name": "Eolica Guanaco SpA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL030", "name": "Vientos del Valle SpA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL031", "name": "Bess del Desierto SpA", "category": "Operativa", "status": "", "project": "", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL032", "name": "Acierta Energia SpA", "category": "Comercializadora", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL033_C1", "name": "Atlas Energia Tres SpA", "category": "Consolidado", "status": "", "project": "Atlas Energia Tres SpA (Consolidado)", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL033", "name": "Atlas Energia Tres SpA", "category": "DEVEX", "status": "", "project": "", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL034", "name": "Atlas BDD Holding SpA", "category": "Holding", "status": "", "project": "", "consolidado": "CL034_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL035", "name": "Estepa Solar Dos SpA", "category": "DEVEX", "status": "", "project": "Estepa Solar Dos SpA", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL036", "name": "Altas Energía Cuatro SpA", "category": "DEVEX", "status": "", "project": "Altas Energía Cuatro SpA", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL037", "name": "Bess El Penon SpA", "category": "DEVEX", "status": "", "project": "Bess El Penon SpA", "consolidado": "CL024_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL038_C1", "name": "Atlas Estepa Holding SpA (Consolidado)", "category": "Consolidado", "status": "", "project": "Atlas Estepa Holding SpA (Consolidado)", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL038", "name": "Atlas Estepa Holding SpA", "category": "Holding", "status": "", "project": "Atlas Estepa Holding SpA", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL039", "name": "Copiapo Solar SpA", "category": "DEVEX", "status": "", "project": "Copiapo Solar SpA", "consolidado": "CL023_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES002", "name": "Atlas Renewable Energy Spain S.L.U", "category": "Holding", "status": "Guarantor", "project": "", "consolidado": "ES002_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES002_C1", "name": "Atlas Renewable Energy Spain S.L.U (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "Europa / Iberomerica", "country": "Uruguay", "company": "UY003", "name": "Colidim", "category": "Operativa", "status": "Restricted Subs", "project": "Naranjal", "consolidado": "ES002_C1"}, {"region": "Europa / Iberomerica", "country": "Uruguay", "company": "UY004", "name": "Jolipark S.A", "category": "Operativa", "status": "Restricted Subs", "project": "Litoral", "consolidado": "ES002_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES003", "name": "Atlas Renewable Energy Desarrollos España , S.L", "category": "Holding", "status": "", "project": "", "consolidado": "ES003_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES003_C1", "name": "Atlas Renewable Energy Desarrollos España , S.L (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES004", "name": "Atlas Renewable Operaciones España S.L", "category": "DEVEX", "status": "", "project": "", "consolidado": "ES003_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES005", "name": "San Servan Solar, S.L", "category": "DEVEX", "status": "", "project": "", "consolidado": "ES003_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES006", "name": "Palencia FV EOL, S.L", "category": "DEVEX", "status": "", "project": "", "consolidado": "ES003_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES007", "name": "Guadame Solar, S.L", "category": "DEVEX", "status": "", "project": "", "consolidado": "ES003_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO001", "name": "ATLAS RENEWABLE ENERGY COLOMBIA SAS", "category": "SG&A", "status": "", "project": "Shangrila", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "USA", "company": "US002", "name": "Atlas Renewable Energy USA, LLC", "category": "SG&A", "status": "", "project": "", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES008", "name": "Atlas Renewable Energy Iberoamérica , S.L.", "category": "Holding", "status": "", "project": "", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Uruguay", "company": "UY005", "name": "Yancier S.A", "category": "Holding", "status": "", "project": "", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO002", "name": "FCP ATLAS RENEWABLE ENERGY COLOMBIA", "category": "CAPEX", "status": "", "project": "Shangrila", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO003", "name": "ATLAS E ISAGEN 1", "category": "CAPEX", "status": "", "project": "Shangrila", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO004", "name": "PA TIERRAS SHANGRI LA", "category": "DEVEX", "status": "", "project": "Shangrila", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO005", "name": "ATLAS RENEWABLE ENERGY COLOMBIA EXECUTION SAS", "category": "CAPEX", "status": "", "project": "Shangrila", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO006", "name": "FAP SHANGRI LA", "category": "CAPEX", "status": "", "project": "Shangrila", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO007", "name": "OPERADORA SHANGRI-LA SAS ESP", "category": "CAPEX", "status": "", "project": "Shangrila", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO008", "name": "PA SHANGRI-LA FINANCIACION", "category": "SG&A", "status": "", "project": "Shangrila", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "España", "company": "ES008_C1", "name": "Atlas Renewable Energy Iberoamérica , S.L. (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "México", "company": "MX001", "name": "Atlas Renewable Energy Mexico S. DE R.L DE", "category": "Holding", "status": "Guarantor", "project": "", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX001_C1", "name": "Atlas Renewable Energy Mexico S. DE R.L DE CV (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "LATAM", "country": "México", "company": "MX002", "name": "Atlas Renewable Energy Servicios S. DE R.L", "category": "SG&A", "status": "Restricted Subs", "project": "", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX003", "name": "Quinto Sol Energia 3, S DE R.L. DE C.V", "category": "DEVEX", "status": "", "project": "Palmillas", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX004", "name": "Quinto Sol Energia 4, S DE R.L. DE C.V", "category": "DEVEX", "status": "", "project": "Ensinillas", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX005", "name": "Vega Solar 6 Sapi de C.V", "category": "Operativa", "status": "Restricted Subs", "project": "Guajiro", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX006", "name": "La Pimienta Solar de R.L. DE C.V", "category": "Operativa", "status": "Restricted Subs", "project": "La Pimienta", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX007", "name": "Tequila Solar PV S.A. DE C.V.", "category": "DEVEX", "status": "", "project": "La Esperanza", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX008", "name": "Peten Solar S de RL De C.V", "category": "DEVEX", "status": "", "project": "", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX009", "name": "Atlas Renewable Energy Desarrollos México", "category": "DEVEX", "status": "", "project": "Los Amigos", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX010", "name": "Atlas Renewable Energy Calificados S de RL de CV", "category": "DEVEX", "status": "", "project": "", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX011", "name": "El Llano Solar S de RL de CV", "category": "DEVEX", "status": "", "project": "", "consolidado": "MX001_C1"}, {"region": "LATAM", "country": "México", "company": "MX012", "name": "Cazadero Solar S de RL de CV", "category": "DEVEX", "status": "", "project": "", "consolidado": "MX001_C1"}, {"region": "Europa / Iberomerica", "country": "USA", "company": "US004", "name": "Atlas Renewable Energy USA 2, LLC", "category": "Inactiva", "status": "", "project": "", "consolidado": "US004_C1"}, {"region": "Europa / Iberomerica", "country": "USA", "company": "US004_C1", "name": "Atlas Renewable Energy USA 2, LLC (Consolidado)", "category": "Consolidado", "status": "", "project": "", "consolidado": "LATAM"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO009", "name": "CAMPANO SOLAR", "category": "DEVEX", "status": "", "project": "Campano", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO010", "name": "FCP COMPARTIMIENTO II ATLAS RENEWABLE ENERGY", "category": "", "status": "", "project": "Campano", "consolidado": "ES008_C1"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO011", "name": "EXECUTION CAMPANO", "category": "", "status": "", "project": "Campano", "consolidado": "ES008_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL040", "name": "Atlas Copiapo Holding SpA", "category": "", "status": "", "project": "Atlas Copiapo Holding SpA", "consolidado": "CL023_C1"}, {"region": "LATAM", "country": "Chile", "company": "CL041", "name": "Estepa Solar Tres SpA", "category": "", "status": "", "project": "Estepa Solar Tres SpA", "consolidado": "CL024_C1"}, {"region": "Externo", "country": "Externo", "company": "GIPHA", "name": "GIP Helios Acquisition SLU ICP", "category": "Intercompany", "status": "", "project": "GIP Helios Acquisition SLU", "consolidado": "GIPHA"}, {"region": "Externo", "country": "Externo", "company": "GIPL2", "name": "GIP Helios Luxco 2 S.a.r.l ICP", "category": "Intercompany", "status": "", "project": "GIP Helios Luxco 2 S.a.r.l", "consolidado": "GIPL2"}, {"region": "Externo", "country": "Externo", "company": "MP001", "name": "MAMPOSO ICP", "category": "Intercompany", "status": "", "project": "MAMPOSO", "consolidado": "MP001"}, {"region": "Externo", "country": "Externo", "company": "GIPL1", "name": "GIP Helios Luxco S.a.r.l ICP", "category": "Intercompany", "status": "", "project": "GIP Helios Luxco S.a.r.l", "consolidado": "GIPL1"}, {"region": "Externo", "country": "Externo", "company": "HB001", "name": "HYDRO REIN BOA SORTE Holding B.V. ICP", "category": "Intercompany", "status": "", "project": "HYDRO REIN BOA SORTE Holding B.V.", "consolidado": "HB001"}, {"region": "Externo", "country": "Externo", "company": "GIPH2", "name": "GIP Helios II SA ICP", "category": "Intercompany", "status": "", "project": "GIP Helios II SA", "consolidado": "GIPH2"}, {"region": "Externo", "country": "Externo", "company": "DOW01", "name": "DOW BRASIL ICP", "category": "Intercompany", "status": "", "project": "DOW BRASIL", "consolidado": "DOW01"}, {"region": "Externo", "country": "Externo", "company": "ACTIS", "name": "ACTIS ICP", "category": "Intercompany", "status": "", "project": "ACTIS ICP", "consolidado": "ACTIS"}, {"region": "Externo", "country": "Externo", "company": "BF001", "name": "BOLIVAR PROJECT FINANCE", "category": "Intercompany", "status": "", "project": "BOLIVAR PROJECT FINANCE", "consolidado": "BF001"}, {"region": "Externo", "country": "Externo", "company": "UC001", "name": "UNIPAR CARBOCLORO S.A. ICP", "category": "Intercompany", "status": "", "project": "UNIPAR CARBOCLORO S.A.", "consolidado": "UC001"}, {"region": "Externo", "country": "Externo", "company": "GIPHH", "name": "GIP Helios Holding Luxco", "category": "Intercompany", "status": "", "project": "GIP Helios Holding Luxco", "consolidado": "GIPHH"}, {"region": "Externo", "country": "Externo", "company": "GIPH1", "name": "GIP Helios I SA", "category": "Intercompany", "status": "", "project": "GIP Helios I SA", "consolidado": "GIPH1"}, {"region": "Externo", "country": "Externo", "company": "PA001", "name": "PALOMO S.A", "category": "Intercompany", "status": "", "project": "PALOMO S.A", "consolidado": "PA001"}, {"region": "Externo", "country": "Externo", "company": "BH001", "name": "BOLIVAR PROJECT HOLDING ICP", "category": "Intercompany", "status": "", "project": "BOLIVAR PROJECT HOLDING ICP", "consolidado": "BH001"}, {"region": "Europa / Iberomerica", "country": "Colombia", "company": "CO012", "name": "PA A+I 2", "category": "", "status": "", "project": "Campano", "consolidado": ""}, {"region": "LATAM", "country": "Chile", "company": "CL042_C1", "name": "Atlas Holding Chile Dos SpA (Consolidado)", "category": "Consolidado", "status": "", "project": "Atlas Renewable Energy Investments Chile SpA(Consolidado)", "consolidado": "LATAM"}, {"region": "LATAM", "country": "Chile", "company": "CL042", "name": "Atlas Renewable Energy Investments Chile SpA", "category": "Holding", "status": "", "project": "Atlas Renewable Energy Investments Chile SpA", "consolidado": "CL042_C1"}];
+
+// ========== TASK DATA ==========
+const AREAS = {
+  'Accounting': {cls:'ab-accounting',color:'#60A5FA',dot:'#3B82F6'},
+  'Treasury':   {cls:'ab-treasury',  color:'#C084FC',dot:'#A855F7'},
+  'FP&A':       {cls:'ab-fpa',       color:'#4ADE80',dot:'#22C55E'},
+  'SSC':        {cls:'ab-ssc',       color:'#FFA84D',dot:'#F4821F'},
+  'Commercial': {cls:'ab-commercial',color:'#FDE047',dot:'#EAB308'},
+  'Legal':      {cls:'ab-legal',     color:'#F472B6',dot:'#EC4899'},
+};
+
+const STATUS_MAP = {
+  'pending':     {label:'Pendiente',    cls:'sb-pending'},
+  'in-progress': {label:'En Progreso',  cls:'sb-in-progress'},
+  'completed':   {label:'Completada',   cls:'sb-completed'},
+  'delayed':     {label:'Retrasada',    cls:'sb-delayed'},
+  'issues':      {label:'Con Problemas',cls:'sb-issues'},
+};
+
+const DAYS = ['EOM-5','EOM-2','EOM','EOM+1','EOM+2','EOM+3','EOM+4','EOM+5','EOM+6','EOM+7','EOM+8','EOM+11','18th'];
+
+let tasks = [
+  {id:1, name:'Registro de Facturas AP Pendientes',area:'SSC',deadline:'EOM-2 → EOM+3',eomStart:0,eomEnd:5,owner:'SSC Analyst/Supervisor',status:'completed',impact:'none',comment:'',country:'',entity:''},
+  {id:2, name:'Revisión de Gastos Mensuales',area:'Accounting',deadline:'EOM-2 → EOM+2',eomStart:1,eomEnd:4,owner:'Analyst/Supervisor',status:'completed',impact:'none',comment:'',country:'',entity:''},
+  {id:3, name:'Actualizar Tasas Intercompany — notificar Treasury',area:'Treasury',deadline:'EOM+0',eomStart:2,eomEnd:2,owner:'Analyst + Treasury',status:'in-progress',impact:'none',comment:'',country:'',entity:''},
+  {id:4, name:'Informar Pagos No Aplicados a Treasury',area:'Treasury',deadline:'EOM+1 → EOM+2',eomStart:3,eomEnd:4,owner:'SSC Analyst/Treasury',status:'in-progress',impact:'low',comment:'Pagos del último día pendientes',country:'Brasil',entity:'BR002'},
+  {id:5, name:'Contabilizar Aumentos/Disminuciones de Capital',area:'Legal',deadline:'EOM+1 → EOM+3',eomStart:3,eomEnd:5,owner:'Analyst/Treasury/Legal',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:6, name:'Proceso de Activos Fijos y Depreciación',area:'Accounting',deadline:'EOM+2',eomStart:4,eomEnd:4,owner:'SSC Analyst/Supervisor',status:'completed',impact:'none',comment:'',country:'',entity:''},
+  {id:7, name:'Cuadratura Módulo AR',area:'SSC',deadline:'EOM+3',eomStart:5,eomEnd:5,owner:'Outsourcing/SSC Analyst',status:'in-progress',impact:'none',comment:'',country:'',entity:''},
+  {id:8, name:'Asignación de Salarios',area:'SSC',deadline:'EOM+3 → EOM+4',eomStart:5,eomEnd:6,owner:'SSC Outsourcing',status:'completed',impact:'none',comment:'',country:'',entity:''},
+  {id:9, name:'Reconciliación Bancaria (Pagos, Transferencias)',area:'Treasury',deadline:'EOM+3 → EOM+4',eomStart:5,eomEnd:6,owner:'SSC Analyst/Treasury',status:'in-progress',impact:'medium',comment:'Brasil con retraso en extractos',country:'Brasil',entity:'BR031'},
+  {id:10,name:'Contabilizar / Ajustar Accruals',area:'Accounting',deadline:'EOM+3 → EOM+4',eomStart:5,eomEnd:6,owner:'Asset Mgmt/Supervisors',status:'in-progress',impact:'none',comment:'',country:'',entity:''},
+  {id:11,name:'Amortización (Préstamos, Intangibles, Seguros)',area:'Accounting',deadline:'EOM+4',eomStart:6,eomEnd:6,owner:'Supervisors/Manager',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:12,name:'Cierre Cuadratura Intercompany',area:'Accounting',deadline:'EOM+4 → EOM+5',eomStart:6,eomEnd:7,owner:'Supervisors',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:13,name:'Revaluación de Monedas',area:'Accounting',deadline:'EOM+5',eomStart:7,eomEnd:7,owner:'Supervisors',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:14,name:'Revisión GL y Variaciones Mensuales',area:'Accounting',deadline:'EOM+5',eomStart:7,eomEnd:7,owner:'Accounting Manager',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:15,name:'Ajustes Post Revisión Preliminar',area:'Accounting',deadline:'EOM+6',eomStart:8,eomEnd:8,owner:'Supervisors',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:16,name:'Envío de Informe Final',area:'Accounting',deadline:'EOM+6',eomStart:8,eomEnd:8,owner:'Supervisors',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:17,name:'Reporte a Equipo de Impuestos/Outsourcing',area:'FP&A',deadline:'EOM+6',eomStart:8,eomEnd:8,owner:'Supervisors',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:18,name:'Capital de Trabajo (Working Capital)',area:'FP&A',deadline:'EOM+7',eomStart:9,eomEnd:9,owner:'Supervisors',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:19,name:'Evaluación y Análisis de Cuentas',area:'FP&A',deadline:'EOM+7 → EOM+8',eomStart:9,eomEnd:10,owner:'Analyst',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:20,name:'Cierre de Módulo y Período',area:'Accounting',deadline:'EOM+8',eomStart:10,eomEnd:10,owner:'Supervisor/Mgr',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:21,name:'Revisión P&L',area:'FP&A',deadline:'EOM+8',eomStart:10,eomEnd:10,owner:'Acc.Mgr/HCA/FP&A',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:22,name:'Reporte Consolidado',area:'FP&A',deadline:'EOM+11',eomStart:11,eomEnd:11,owner:'Corporate Acc.',status:'pending',impact:'none',comment:'',country:'',entity:''},
+  {id:23,name:'Cierre Fiscal Mensual',area:'Commercial',deadline:'Día 18 de cada mes',eomStart:12,eomEnd:12,owner:'SSC Analyst/Tax Outsourcing',status:'delayed',impact:'high',comment:'Pendiente validación con IRS/SII',country:'Chile',entity:'CL001'},
+];
+
+let currentStatusFilter='all', editingId=null, selImpactVal='none';
+let remindersSent={};
+
+// Hierarchy state
+let hierLevel='region', hierRegion=null, hierCountry=null;
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded',()=>{
+  renderAll();
+  renderEntities();
+});
+
+function renderAll(){
+  renderDashboard(); renderTasksTable(tasks); renderReminders(); renderTimeline();
+}
+
+// ========== DASHBOARD ==========
+function renderDashboard(){
+  const completed=tasks.filter(t=>t.status==='completed').length;
+  const pct=Math.round(completed/tasks.length*100);
+  document.getElementById('ovPct').textContent=pct+'%';
+  document.getElementById('ovBarG').style.width=pct+'%';
+  document.getElementById('ovIssues').textContent=tasks.filter(t=>t.status==='issues').length;
+  document.getElementById('ovInProg').textContent=tasks.filter(t=>t.status==='in-progress').length;
+
+  const aD=document.getElementById('areaStatsDiv');
+  aD.innerHTML=Object.keys(AREAS).map(area=>{
+    const aT=tasks.filter(t=>t.area===area);
+    const aC=aT.filter(t=>t.status==='completed').length;
+    const p=aT.length?Math.round(aC/aT.length*100):0;
+    const a=AREAS[area];
+    return `<div class="area-card">
+      <div class="area-card-name"><div class="area-dot" style="background:${a.dot}"></div>${area}</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="area-pct" style="color:${a.color}">${p}%</div>
+        <div style="flex:1"><div class="ov-bar"><div class="ov-fill" style="width:${p}%;background:${a.dot}"></div></div>
+        <div style="font-size:10px;color:var(--gray);margin-top:3px">${aC}/${aT.length} tareas</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const critical=tasks.filter(t=>['delayed','issues','in-progress'].includes(t.status)).slice(0,6);
+  document.getElementById('criticalTbl').innerHTML=
+    critical.length?critical.map(t=>taskRow(t)).join(''):'<div class="empty">No hay tareas críticas 🎉</div>';
+}
+
+// ========== TASK ROW ==========
+function taskRow(t){
+  const a=AREAS[t.area]||AREAS['Accounting'];
+  const s=STATUS_MAP[t.status];
+  const imp=t.impact!=='none'?`<span class="imp-${t.impact}">${{low:'Bajo',medium:'Medio',high:'Alto'}[t.impact]}</span>`:'';
+  const ent=t.entity?`<span style="font-size:10px;color:var(--orange);font-family:monospace;margin-left:4px">${t.entity}</span>`:'';
+  return `<div class="tbl-row" onclick="openModal(${t.id})">
+    <div><span style="font-size:10px;color:var(--gray);font-weight:600">${t.id}</span></div>
+    <div><div class="t-name">${t.name} ${imp}${ent}</div><div class="t-sub">${t.comment||''}</div></div>
+    <div><span class="area-badge ${a.cls}">${t.area}</span></div>
+    <div style="font-size:11px;color:var(--gray-l)">${t.deadline}</div>
+    <div style="font-size:11px;color:var(--gray-l)">${t.owner}</div>
+    <div><span class="status-badge ${s.cls}"><span class="s-dot"></span>${s.label}</span></div>
+    <div class="act-btns">
+      <button class="icon-btn" onclick="event.stopPropagation();openModal(${t.id})" title="Editar">✏️</button>
+      <button class="icon-btn" onclick="event.stopPropagation();sendReminder(${t.id})" title="Recordatorio">📨</button>
+    </div>
+  </div>`;
+}
+
+function renderTasksTable(list){
+  document.getElementById('tasksBody').innerHTML=
+    list.length?list.map(t=>taskRow(t)).join(''):'<div class="empty">No hay tareas</div>';
+}
+
+function filterStatus(s,btn){
+  currentStatusFilter=s;
+  document.querySelectorAll('#statusFilters .f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasksTable(s==='all'?tasks:tasks.filter(t=>t.status===s));
+}
+
+function filterArea(area){
+  showView('tasks');
+  document.getElementById('tasksTitle').textContent='Tareas — '+area;
+  renderTasksTable(tasks.filter(t=>t.area===area));
+  document.getElementById('tasksBreadcrumb').innerHTML=
+    `<span class="bc-item" onclick="showView('tasks');renderTasksTable(tasks)">Todas las tareas</span>
+     <span class="bc-sep">›</span><span class="bc-active">${area}</span>`;
+}
+
+// ========== ENTITY HIERARCHY ==========
+const COUNTRY_FLAGS={'Brasil':'🇧🇷','Chile':'🇨🇱','Colombia':'🇨🇴','México':'🇲🇽','Uruguay':'🇺🇾','España':'🇪🇸','USA':'🇺🇸','Externo':'🔗'};
+const REGION_FLAGS={'LATAM':'🌎','Europa / Iberomerica':'🌍','Externo':'🔗'};
+
+function drillRegion(region){
+  showView('entities');
+  hierLevel='country';
+  hierRegion=region;
+  hierCountry=null;
+  document.querySelectorAll('.htab')[1].click();
+  renderEntities();
+}
+
+function setHierLevel(level,btn){
+  hierLevel=level;
+  document.querySelectorAll('.htab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(level==='region'){hierRegion=null;hierCountry=null;}
+  if(level==='country' && !hierRegion){hierCountry=null;}
+  renderEntities();
+}
+
+function renderEntities(){
+  const bc=document.getElementById('entBreadcrumb');
+  const content=document.getElementById('entContent');
+
+  // Breadcrumb
+  let bcHtml=`<span class="bc-item" onclick="hierLevel='region';hierRegion=null;hierCountry=null;renderEntities();document.querySelectorAll('.htab')[0].click()">Regiones</span>`;
+  if(hierRegion) bcHtml+=`<span class="bc-sep">›</span><span class="bc-item" onclick="hierLevel='country';hierCountry=null;renderEntities();document.querySelectorAll('.htab')[1].click()">${hierRegion}</span>`;
+  if(hierCountry) bcHtml+=`<span class="bc-sep">›</span><span class="bc-active">${hierCountry}</span>`;
+  bc.innerHTML=bcHtml;
+
+  if(hierLevel==='region'){
+    renderRegionCards(content);
+  } else if(hierLevel==='country'){
+    renderCountryCards(content);
+  } else {
+    renderEntityTable(content);
+  }
+}
+
+function renderRegionCards(el){
+  const regions=[...new Set(ENTITIES.map(e=>e.region))].filter(Boolean);
+  el.innerHTML='<div class="hier-grid">'+regions.map(r=>{
+    const ents=ENTITIES.filter(e=>e.region===r);
+    const countries=[...new Set(ents.map(e=>e.country))].length;
+    const active=ents.filter(e=>e.category!=='Inactiva'&&e.category!=='Consolidado').length;
+    return `<div class="hier-card" onclick="hierRegion='${r}';hierLevel='country';document.querySelectorAll('.htab')[1].click();renderEntities()">
+      <div class="hier-flag">${REGION_FLAGS[r]||'🌐'}</div>
+      <div class="hier-card-title">${r}</div>
+      <div class="hier-card-sub">${countries} países · ${ents.length} entidades</div>
+      <div class="hier-card-stats">
+        <div class="hier-stat"><div class="hier-stat-v" style="color:var(--blue)">${countries}</div><div class="hier-stat-l">Países</div></div>
+        <div class="hier-stat"><div class="hier-stat-v" style="color:var(--green)">${active}</div><div class="hier-stat-l">Activas</div></div>
+        <div class="hier-stat"><div class="hier-stat-v" style="color:var(--orange)">${ents.length}</div><div class="hier-stat-l">Total</div></div>
+      </div>
+      <div class="hier-mini-bar"><div class="hier-mini-fill" style="width:${Math.round(active/ents.length*100)}%;background:var(--orange)"></div></div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function renderCountryCards(el){
+  const src=hierRegion?ENTITIES.filter(e=>e.region===hierRegion):ENTITIES;
+  const countries=[...new Set(src.map(e=>e.country))].filter(Boolean);
+  el.innerHTML='<div class="hier-grid">'+countries.map(c=>{
+    const ents=src.filter(e=>e.country===c);
+    const active=ents.filter(e=>e.category!=='Inactiva'&&e.category!=='Consolidado').length;
+    const ops=ents.filter(e=>e.category==='Operativa').length;
+    return `<div class="hier-card" onclick="hierCountry='${c}';hierLevel='entity';document.querySelectorAll('.htab')[2].click();renderEntities()">
+      <div class="hier-flag">${COUNTRY_FLAGS[c]||'🌐'}</div>
+      <div class="hier-card-title">${c}</div>
+      <div class="hier-card-sub">${ents.length} entidades registradas</div>
+      <div class="hier-card-stats">
+        <div class="hier-stat"><div class="hier-stat-v" style="color:var(--green)">${ops}</div><div class="hier-stat-l">Operativas</div></div>
+        <div class="hier-stat"><div class="hier-stat-v" style="color:var(--blue)">${active}</div><div class="hier-stat-l">Activas</div></div>
+        <div class="hier-stat"><div class="hier-stat-v" style="color:var(--orange)">${ents.length}</div><div class="hier-stat-l">Total</div></div>
+      </div>
+      <div class="hier-mini-bar"><div class="hier-mini-fill" style="width:${Math.round(active/ents.length*100)}%;background:var(--orange)"></div></div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function renderEntityTable(el){
+  let src=ENTITIES;
+  if(hierRegion) src=src.filter(e=>e.region===hierRegion);
+  if(hierCountry) src=src.filter(e=>e.country===hierCountry);
+
+  const search=document.getElementById('entSearch')?document.getElementById('entSearch').value.toLowerCase():'';
+  if(search) src=src.filter(e=>
+    e.company.toLowerCase().includes(search)||
+    e.name.toLowerCase().includes(search)||
+    (e.project||'').toLowerCase().includes(search)
+  );
+
+  el.innerHTML=`<div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-inp" id="entSearch" placeholder="Buscar entidad, código, proyecto..." oninput="renderEntities()">
+  </div>
+  <div class="tbl">
+    <div class="tbl-hdr" style="grid-template-columns:90px 1.8fr 90px 80px 100px 100px 60px">
+      <div>Código</div><div>Nombre</div><div>País</div><div>Categoría</div><div>Proyecto</div><div>Consolidado</div><div>Tareas</div>
+    </div>
+    ${src.slice(0,200).map(e=>{
+      const catCls='cat-'+(e.category.replace(/[& ]/g,'')||'default');
+      const entTasks=tasks.filter(t=>t.entity===e.company);
+      const tasksHtml=entTasks.length?
+        `<span style="font-size:10px;background:rgba(244,130,31,.15);color:var(--orange);padding:2px 6px;border-radius:5px;font-weight:600">${entTasks.length} tarea${entTasks.length>1?'s':''}</span>`:
+        `<span style="font-size:10px;color:var(--gray)">—</span>`;
+      return `<div class="tbl-row" style="grid-template-columns:90px 1.8fr 90px 80px 100px 100px 60px" onclick="showEntityDetail('${e.company}')">
+        <div class="t-code">${e.company}</div>
+        <div><div class="t-name" style="font-size:11px">${e.name}</div></div>
+        <div style="font-size:11px">${COUNTRY_FLAGS[e.country]||''} ${e.country}</div>
+        <div><span class="cat-badge ${catCls}">${e.category||'—'}</span></div>
+        <div style="font-size:10px;color:var(--gray-l)">${e.project?e.project.substring(0,20)+'..':'—'}</div>
+        <div style="font-size:10px;color:var(--gray-l);font-family:monospace">${e.consolidado||'—'}</div>
+        <div>${tasksHtml}</div>
+      </div>`;
+    }).join('')}
+    ${src.length>200?`<div class="empty">Mostrando 200 de ${src.length} registros. Use la búsqueda para filtrar.</div>`:''}
+  </div>`;
+
+  // Restore search
+  setTimeout(()=>{
+    const s=document.getElementById('entSearch');
+    if(s&&search){s.value=search;s.focus();}
+  },10);
+}
+
+function showEntityDetail(code){
+  const e=ENTITIES.find(x=>x.company===code);
+  if(!e) return;
+  const entTasks=tasks.filter(t=>t.entity===code);
+  // Show in tasks view filtered
+  showView('tasks');
+  setActive(document.querySelector('[data-v=tasks]'));
+  document.getElementById('tasksTitle').textContent=`${e.company} — ${e.name}`;
+  document.getElementById('tasksBreadcrumb').innerHTML=
+    `<span class="bc-item" onclick="showView('entities');setActive(document.querySelector('[data-v=entities]'));renderEntities()">Entidades</span>
+     <span class="bc-sep">›</span>
+     <span class="bc-item" onclick="drillRegion('${e.region}')">${e.region}</span>
+     <span class="bc-sep">›</span>
+     <span class="bc-item" onclick="hierCountry='${e.country}';hierLevel='entity';showView('entities');renderEntities()">${e.country}</span>
+     <span class="bc-sep">›</span>
+     <span class="bc-active">${code}</span>`;
+  renderTasksTable(entTasks.length?entTasks:tasks);
+  if(!entTasks.length) showToast('No hay tareas asignadas a '+code);
+}
+
+// ========== REMINDERS ==========
+function renderReminders(){
+  const pending=tasks.filter(t=>['pending','delayed','issues'].includes(t.status));
+  document.getElementById('sidebarPending').textContent=pending.length;
+  document.getElementById('notifCount').textContent=pending.length;
+  const body=document.getElementById('remindersBody');
+  if(!pending.length){body.innerHTML='<div class="empty">🎉 Sin recordatorios pendientes</div>';return;}
+  body.innerHTML=pending.map(t=>{
+    const sent=remindersSent[t.id];
+    return `<div class="rem-item">
+      <div><div class="rem-task">#${t.id} ${t.name}</div>
+      <div class="rem-area">📌 ${t.area} · ${t.deadline}${t.country?' · '+t.country:''}</div>
+      <div class="rem-time">👤 ${t.owner}</div></div>
+      <button class="btn-remind ${sent?'sent':''}" id="remind-${t.id}" onclick="sendReminder(${t.id})">${sent?'✓ Enviado':'📨 Recordar'}</button>
+    </div>`;
+  }).join('');
+}
+
+function sendReminder(id){
+  remindersSent[id]=true;
+  const btn=document.getElementById('remind-'+id);
+  if(btn){btn.textContent='✓ Enviado';btn.classList.add('sent');}
+  showToast('Recordatorio enviado — '+tasks.find(t=>t.id===id)?.owner);
+}
+
+function sendAllReminders(){
+  tasks.filter(t=>['pending','delayed','issues'].includes(t.status)).forEach(t=>remindersSent[t.id]=true);
+  renderReminders(); showToast('Todos los recordatorios enviados');
+}
+
+// ========== TIMELINE ==========
+function renderTimeline(){
+  document.getElementById('tlDaysH').innerHTML=DAYS.map(d=>`<div class="tl-day-lbl">${d}</div>`).join('');
+  const colors={pending:'rgba(107,114,128,.5)','in-progress':'rgba(59,130,246,.7)',completed:'rgba(34,197,94,.7)',delayed:'rgba(239,68,68,.7)',issues:'rgba(234,179,8,.7)'};
+  document.getElementById('tlGrid').innerHTML=tasks.map(t=>{
+    const s=t.eomStart/DAYS.length*100;
+    const w=Math.max((t.eomEnd-t.eomStart+1)/DAYS.length*100,6);
+    return `<div class="tl-row-t">
+      <div class="tl-lbl" title="${t.name}">${t.id}. ${t.name}</div>
+      <div class="tl-bar-w"><div class="tl-bar" style="left:${s}%;width:${w}%;background:${colors[t.status]}" title="${t.name}">${t.id}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ========== MODAL ==========
+function updateEntityOpts(){
+  const country=document.getElementById('mCountry').value;
+  const sel=document.getElementById('mEntity');
+  sel.innerHTML='<option value="">Todas las entidades</option>';
+  if(!country) return;
+  ENTITIES.filter(e=>e.country===country).forEach(e=>{
+    const opt=document.createElement('option');
+    opt.value=e.company;
+    opt.textContent=`${e.company} — ${e.name.substring(0,35)}`;
+    sel.appendChild(opt);
+  });
+}
+
+function openModal(id){
+  editingId=id;
+  const t=id?tasks.find(x=>x.id===id):null;
+  document.getElementById('modalTitle').textContent=t?`Actualizar Tarea #${id}`:'Nueva Tarea';
+  document.getElementById('modalSub').textContent=t?t.name:'Ingresa los datos';
+  document.getElementById('mName').value=t?t.name:'';
+  document.getElementById('mStatus').value=t?t.status:'pending';
+  document.getElementById('mArea').value=t?t.area:'Accounting';
+  document.getElementById('mOwner').value=t?t.owner:'';
+  document.getElementById('mDeadline').value=t?t.deadline:'';
+  document.getElementById('mComment').value=t?t.comment:'';
+  document.getElementById('mCountry').value=t?t.country:'';
+  updateEntityOpts();
+  if(t&&t.entity) document.getElementById('mEntity').value=t.entity;
+  selImpactVal=t?t.impact:'none';
+  document.querySelectorAll('.imp-opt').forEach(o=>o.classList.remove('selected'));
+  [['none',0],['low',1],['medium',2],['high',3]].find(([v])=>v===selImpactVal);
+  const idx={'none':0,'low':1,'medium':2,'high':3}[selImpactVal]||0;
+  document.querySelectorAll('.imp-opt')[idx].classList.add('selected');
+  document.getElementById('taskModal').classList.add('open');
+}
+
+function closeModal(){document.getElementById('taskModal').classList.remove('open');editingId=null;}
+
+function selImpact(val,el){
+  selImpactVal=val;
+  document.querySelectorAll('.imp-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveTask(){
+  const name=document.getElementById('mName').value.trim();
+  if(!name){alert('El nombre es obligatorio');return;}
+  if(editingId){
+    const t=tasks.find(x=>x.id===editingId);
+    Object.assign(t,{name,status:document.getElementById('mStatus').value,area:document.getElementById('mArea').value,
+      owner:document.getElementById('mOwner').value,deadline:document.getElementById('mDeadline').value,
+      comment:document.getElementById('mComment').value,impact:selImpactVal,
+      country:document.getElementById('mCountry').value,entity:document.getElementById('mEntity').value});
+  } else {
+    tasks.push({id:tasks.length+1,name,area:document.getElementById('mArea').value,
+      deadline:document.getElementById('mDeadline').value,eomStart:0,eomEnd:0,
+      owner:document.getElementById('mOwner').value,status:document.getElementById('mStatus').value,
+      impact:selImpactVal,comment:document.getElementById('mComment').value,
+      country:document.getElementById('mCountry').value,entity:document.getElementById('mEntity').value});
+  }
+  closeModal(); renderAll();
+  showToast(editingId?'Tarea actualizada':'Nueva tarea creada');
+}
+
+// ========== NAVIGATION ==========
+function showView(name){
+  document.querySelectorAll('.vp').forEach(p=>p.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(name==='tasks') renderTasksTable(tasks);
+  if(name==='reminders') renderReminders();
+  if(name==='entities') renderEntities();
+}
+
+function setActive(el){
+  if(!el) return;
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ========== TOAST ==========
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.remove('hide');
+  setTimeout(()=>t.classList.add('hide'),3000);
+}
+
+document.getElementById('taskModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>
